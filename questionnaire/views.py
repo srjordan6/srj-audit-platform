@@ -816,6 +816,20 @@ def start(request):
 
     request.session["respondent_id"] = rid
 
+    # Answers given on the free /aipolicy/ page carry over, so the buyer is
+    # not asked the same questions twice. Non-fatal: a failure here only
+    # means they answer those questions again.
+    try:
+        from questionnaire.policy_taste_views import prefill_from_taste
+        with transaction.atomic():
+            with connection.cursor() as _c:
+                prefill_from_taste(_c, rid, values["email"], instrument, tier)
+    except Exception:  # noqa: BLE001
+        import logging
+        logging.getLogger(__name__).exception(
+            "policy taste prefill failed for %s", rid
+        )
+
     # Marketing attribution: log utm_* (from hidden form fields carried
     # over from the landing query string) against this new respondent so
     # we can measure which channel drove the start. Non-fatal.
