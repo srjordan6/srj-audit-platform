@@ -39,6 +39,10 @@
   .rpt-opinion { border: 2pt solid #201868; padding: 16pt; margin-top: 10pt; }
   .rpt-opinion h3 { margin-top: 0; }
   .rpt-appendix td { font-size: 7.5pt; }
+  .rpt-ev-in-place { color: #1E6B34; }
+  .rpt-ev-draft { color: #8A5300; }
+  .rpt-ev-missing { color: #A12622; }
+  .rpt-ev-not-assessed, .rpt-ev-not-applicable { color: #6B6785; }
   .rpt-legal { page-break-before: always; font-size: 7.8pt; color: #6B7280; line-height: 1.5; }
   .rpt-legal h2 { font-size: 11pt; }
   .rpt-cond-score { font-size: 12pt; font-weight: bold; color: #F07800; }
@@ -69,7 +73,8 @@
     5. Summary of Findings<br>
     {% if divergence %}6. Where Leadership and the Workforce Disagree<br>{% endif %}
     {% if aiitsa_body %}Part II. AI IT Security Audit&trade; (Four-Page Pack)<br>{% endif %}
-    Appendix A. Questions and Responses
+    Appendix A. Questions and Responses<br>
+    Appendix B. AI Evidence Register
   </div>
 </div>
 
@@ -499,6 +504,24 @@
     <tr><td>{{ row.qid }}</td><td class="rpt-q">{{ row.question }}</td><td>{{ row.answer }}</td></tr>
     {% endfor %}
   </table>
+</div>
+
+<div class="rpt-section">
+  <div class="rpt-sec-head"><h2>Appendix B. AI Evidence Register</h2></div>
+  <p class="rpt-intro">The evidence an auditor, regulator, customer or board will ask for, mapped to ISO/IEC 42001 and the NIST AI RMF. Each status is pre-filled from your answers: <b>In place</b> means your answers say the artefact exists and is maintained, <b>Draft</b> that it exists in part or is not followed consistently, <b>Missing</b> that it does not exist or nobody knows. <b>Not assessed</b> means no respondent answered a question that bears on it. The basis column names the answer each status rests on; several rows are inferred from the nearest question, so confirm each one against the artefact itself.</p>
+  <p class="rpt-intro">{% for k, v in evidence_register.counts.items %}{{ k }}: {{ v }}{% if not forloop.last %} &middot; {% endif %}{% endfor %}</p>
+  {% for sec in evidence_register.sections %}
+  <h3>{{ sec.title }}</h3>
+  <table class="rpt-qa rpt-appendix rpt-evidence">
+    <tr><th>ID</th><th>Evidence</th><th>ISO/IEC 42001</th><th>NIST AI RMF</th><th>Status</th><th>Basis (your answer)</th></tr>
+    {% for r in sec.rows %}
+    <tr><td>{{ r.id }}</td><td class="rpt-q">{{ r.evidence }}</td><td>{{ r.iso }}</td><td>{{ r.nist }}</td>
+      <td class="rpt-ev-{{ r.status|slugify }}"><b>{{ r.status }}</b></td>
+      <td>{% if r.basis %}{{ r.basis }}{% else %}&mdash;{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% endfor %}
+  <p class="rpt-intro">Owner, location and last-reviewed columns are left for you: the full editable register is at theworldofai.org/downloads/ai-evidence-register/. The clause and function references are a starting map, not a certification checklist.</p>
 </div>
 
 <div class="rpt-legal">

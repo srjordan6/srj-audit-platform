@@ -357,6 +357,11 @@ def build_tier1_context(engagement_id: str) -> dict:
             "value": _format_answer(resp),
         })
 
+    # --- Appendix B: AI Evidence Register, statuses from this engagement's answers ---
+    from reports.evidence_register import build_register
+    evidence_register = build_register(
+        responses, {qid: q["question_text"] for qid, q in qindex.items()})
+
     # --- Section 2 ---
     v2_items = v2["items"] if v2 else []
     conditions = [
@@ -534,6 +539,7 @@ def build_tier1_context(engagement_id: str) -> dict:
         "divergence": divergence,
         "aiitsa_body": aiitsa_body,
         "appendix": appendix,
+        "evidence_register": evidence_register,
         "methodology": (first["methodology"] if first else ""),
         "trademark_notice": (first["trademark_notice"] if first else ""),
         "disclaimer": (first["disclaimer"] if first else ""),
