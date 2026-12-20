@@ -115,6 +115,7 @@ def verify_turnstile(request, timeout_s: float = 5.0) -> bool:
     secret = settings.TURNSTILE_SECRET_KEY
     token = (request.POST.get("cf-turnstile-response") or "").strip()
     if not token:
+        request._turnstile_codes = ["missing-input-response"]
         return False
     ip = _client_ip(request)
     started = time.time()
@@ -130,9 +131,12 @@ def verify_turnstile(request, timeout_s: float = 5.0) -> bool:
             "turnstile_verify_network_error",
             extra={"err": str(exc), "elapsed_ms": int((time.time() - started) * 1000)},
         )
+        request._turnstile_codes = ["network-error"]
         return False
     ok = bool(payload.get("success"))
     if not ok:
+        # Kept on the request so a view can record why verification failed.
+        request._turnstile_codes = list(payload.get("error-codes") or [])
         log.info(
             "turnstile_verify_failed",
             extra={"codes": payload.get("error-codes"), "ip": ip},

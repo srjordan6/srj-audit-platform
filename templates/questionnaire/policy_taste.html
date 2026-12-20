@@ -47,11 +47,18 @@
     </div>
 
     {% if turnstile_site_key %}
-    <div class="mb-3"><div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light"></div></div>
+    <div class="mb-2"><div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light"
+         data-refresh-expired="auto" data-callback="ptHumanOk"
+         data-expired-callback="ptHumanWait" data-error-callback="ptHumanWait"></div></div>
+    <p id="pt-human-note" class="small text-muted mb-3">Tick "Verify you are human" above. The button turns on once the green tick shows.</p>
+    <script>
+      function ptHumanOk(){ var b=document.getElementById('pt-submit'); b.disabled=false; document.getElementById('pt-human-note').style.display='none'; }
+      function ptHumanWait(){ var b=document.getElementById('pt-submit'); b.disabled=true; document.getElementById('pt-human-note').style.display=''; }
+    </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     {% endif %}
 
-    <button type="submit" class="btn btn-primary btn-lg">Write my starter policy &rarr;</button>
+    <button id="pt-submit" type="submit" class="btn btn-primary btn-lg"{% if turnstile_site_key %} disabled{% endif %}>Write my starter policy &rarr;</button>
   </form>
 </div>
 {% endblock %}
