@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Free starter AI policy in 3 minutes | AI Audit for Companies{% endblock %}
+{% block extra_head %}
+<link rel="canonical" href="https://aiauditforcompanies.com/aipolicy/">
+<meta name="description" content="Answer eight questions from the AI Audit Snapshot and get a free starter Standing AI Adoption Policy for your company, with each gap marked.">
+{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 720px;">
+  <p class="text-uppercase small fw-semibold mb-1" style="letter-spacing:.15em;color:#F07800;">Free &middot; 8 questions &middot; about 3 minutes</p>
+  <h1 class="mb-3">Get a starter AI policy for your company</h1>
+  <p class="text-muted mb-4">Answer eight questions from the AI Audit Snapshot. You get a starter Standing AI Adoption Policy&trade; written from your answers, with every gap marked. If you take the full Snapshot later with the same email, these answers are already filled in.</p>
+
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/aipolicy/">
+    {% csrf_token %}
+    {% for k, v in utm.items %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+
+    {% for q in questions %}
+    <fieldset class="mb-4">
+      <legend class="h6 mb-2">{{ forloop.counter }}. {{ q.prompt }}</legend>
+      {% for opt in q.options %}
+      <div class="form-check">
+        <input class="form-check-input" type="radio" required
+               name="{{ q.id }}" id="{{ q.id }}_{{ forloop.counter }}" value="{{ opt }}"
+               {% for aid, aval in answers.items %}{% if aid == q.id and aval == opt %}checked{% endif %}{% endfor %}>
+        <label class="form-check-label" for="{{ q.id }}_{{ forloop.counter }}">{{ opt }}</label>
+      </div>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+
+    <div class="mb-3">
+      <label class="form-label" for="company">Company name</label>
+      <input class="form-control" type="text" id="company" name="company" maxlength="120" value="{{ company }}" placeholder="Used in your policy's wording">
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="email">Work email</label>
+      <input class="form-control" type="email" id="email" name="email" required maxlength="255" value="{{ email }}">
+      <div class="form-text">We save your answers against this email so the full audit can reuse them. See our <a href="/privacy">Privacy Policy</a>.</div>
+    </div>
+
+    {% comment %}Honeypot: hidden from people, filled by bots.{% endcomment %}
+    <div style="position:absolute;left:-10000px;" aria-hidden="true">
+      <label for="website">Website</label>
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    {% if turnstile_site_key %}
+    <div class="mb-3"><div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light"></div></div>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary btn-lg">Write my starter policy &rarr;</button>
+  </form>
+</div>
+{% endblock %}

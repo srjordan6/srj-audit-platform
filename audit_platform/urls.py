@@ -19,6 +19,7 @@ from django.urls import include, path
 from core.content_sync import content_sync_view
 from questionnaire import views as q_views
 from questionnaire import prepare
+from questionnaire import policy_taste_views
 from engagements.buyer_views import buyer_link
 
 
@@ -49,6 +50,9 @@ urlpatterns = [
     # 5-question AI Exposure Score screener. Alias of /q/score/; both routes
     # render the same view. Paid social points here, not at /startaiaudit.
     path('aiscore/', q_views.exposure_score, name='aiscore_alias'),
+    # Free AI policy taste: eight Snapshot questions, a starter policy,
+    # answers saved for a later Snapshot purchase.
+    path('aipolicy/', policy_taste_views.policy_taste, name='policy_taste'),
     path('admin/', admin.site.urls),
     path('healthz/', healthz, name='healthz'),
     # WordPress content sync (srj-audit-sync plugin pushes here weekly).

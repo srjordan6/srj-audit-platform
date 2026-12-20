@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Your starter AI policy | AI Audit for Companies{% endblock %}
+{% block extra_head %}
+<meta name="robots" content="noindex">
+<style>
+  .pt-policy { border:1px solid #E8E6F0; border-radius:8px; padding:28px; background:#fff; }
+  .pt-row { padding:14px 0; border-bottom:1px solid #F0EEF6; }
+  .pt-row:last-of-type { border-bottom:0; }
+  .pt-badge { font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; padding:2px 8px; border-radius:4px; margin-left:6px; }
+  .pt-in { background:#E6F4EA; color:#1E6B34; }
+  .pt-partial { background:#FFF4E0; color:#8A5300; }
+  .pt-gap { background:#FDE8E8; color:#A12622; }
+  .pt-ans { font-size:.85rem; color:#6B6785; }
+  @media print { .pt-noprint { display:none; } .pt-policy { border:0; padding:0; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 760px;">
+  <p class="pt-noprint text-muted small mb-2">Saved for {{ email }}. Print this page or save it as a PDF to keep it.</p>
+  <div class="pt-policy">
+    <h1 class="h3 mb-1">{{ policy.title }}</h1>
+    <p class="text-muted mb-3">{{ policy.in_place }} in place &middot; {{ policy.partial }} partial &middot; {{ policy.gaps }} gap{{ policy.gaps|pluralize }}. Each clause is written from your answer.</p>
+    {% for s in policy.sections %}
+    <div class="pt-row">
+      <div class="fw-semibold">{{ s.n }}. {{ s.heading }}
+        <span class="pt-badge {% if s.status == 'in place' %}pt-in{% elif s.status == 'partial' %}pt-partial{% else %}pt-gap{% endif %}">{{ s.status }}</span>
+      </div>
+      <div class="mt-1">{{ s.clause }}</div>
+      <div class="pt-ans mt-1">Your answer: {{ s.answer }}</div>
+    </div>
+    {% endfor %}
+    <p class="mt-4 mb-0">Accountable owner signature: ______________________ &nbsp; Date: __________</p>
+  </div>
+
+  <div class="pt-noprint mt-5 p-4" style="background:#F7F6FB;border-left:4px solid #F07800;border-radius:6px;">
+    <h2 class="h4">This is 8 of the Snapshot's questions.</h2>
+    <p>The full AI Audit Snapshot covers your tools, spend, data exposure and oversight, and ends with a formal auditor's opinion and a complete Standing AI Adoption Policy&trade;. Start it with <strong>{{ email }}</strong> and your eight answers are already filled in.</p>
+    <a class="btn btn-primary btn-lg" href="/startaiaudit/?utm_source={{ utm.utm_source|default:'aipolicy'|urlencode }}&amp;utm_medium={{ utm.utm_medium|default:'taste'|urlencode }}&amp;utm_campaign={{ utm.utm_campaign|default:'policy_taste'|urlencode }}">Start the $399 Snapshot &rarr;</a>
+  </div>
+</div>
+{% endblock %}
