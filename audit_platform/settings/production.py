@@ -49,7 +49,10 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_BROWSER_XSS_FILTER = True
-SECURE_REFERRER_POLICY = 'same-origin'
+# Turnstile's widget needs the page origin as the referrer on its
+# cross-origin requests; 'same-origin' sends none and the check never
+# passes. strict-origin-when-cross-origin sends only the origin.
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 X_FRAME_OPTIONS = 'DENY'
 
 # Sentry
