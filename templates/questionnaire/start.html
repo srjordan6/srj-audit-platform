@@ -16,12 +16,18 @@
 <div class="container py-5" style="max-width: 640px;">
     {% if tier != "tier_2" %}
     {% comment %}Which audit? One-person audits are separate URLs so each can be linked and priced on its own.{% endcomment %}
+    <style>
+      /* The site styles every link navy, which hid the text on the selected button. */
+      .audit-pick { color:#201868 !important; border-color:#201868 !important; background:#fff !important; }
+      .audit-pick.btn-dark { color:#fff !important; background:#201868 !important; }
+      .audit-pick:hover { color:#fff !important; background:#F07800 !important; border-color:#F07800 !important; }
+    </style>
     <nav aria-label="Choose your audit" class="mb-4">
       <div class="small text-muted mb-2">Choose your audit</div>
       <div class="btn-group flex-wrap" role="group">
-        <a href="/startaiaudit/{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-sm {% if instrument != 'aiitsa' and instrument != 'combined' %}btn-dark{% else %}btn-outline-dark{% endif %}"{% if instrument != 'aiitsa' and instrument != 'combined' %} aria-current="page"{% endif %}>AI Audit Snapshot &middot; $399</a>
-        <a href="/startsecurityaudit/{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-sm {% if instrument == 'aiitsa' %}btn-dark{% else %}btn-outline-dark{% endif %}"{% if instrument == 'aiitsa' %} aria-current="page"{% endif %}>AI IT Security Audit&trade; &middot; $399</a>
-        <a href="/startbothaudits/{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-sm {% if instrument == 'combined' %}btn-dark{% else %}btn-outline-dark{% endif %}"{% if instrument == 'combined' %} aria-current="page"{% endif %}>Both audits &middot; $699</a>
+        <a href="/startaiaudit/{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-sm {% if instrument != 'aiitsa' and instrument != 'combined' %}btn-dark{% else %}btn-outline-dark{% endif %} audit-pick"{% if instrument != 'aiitsa' and instrument != 'combined' %} aria-current="page"{% endif %}>AI Audit Snapshot &middot; $399</a>
+        <a href="/startsecurityaudit/{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-sm {% if instrument == 'aiitsa' %}btn-dark{% else %}btn-outline-dark{% endif %} audit-pick"{% if instrument == 'aiitsa' %} aria-current="page"{% endif %}>AI IT Security Audit&trade; &middot; $399</a>
+        <a href="/startbothaudits/{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-sm {% if instrument == 'combined' %}btn-dark{% else %}btn-outline-dark{% endif %} audit-pick"{% if instrument == 'combined' %} aria-current="page"{% endif %}>Both audits &middot; $699</a>
       </div>
     </nav>
     {% endif %}
