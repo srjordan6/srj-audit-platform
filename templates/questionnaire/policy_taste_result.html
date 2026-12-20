@@ -16,6 +16,7 @@
 {% endblock %}
 {% block content %}
 <div class="container py-5" style="max-width: 760px;">
+  {% include "partials/_return_link.html" %}
   <div class="pt-noprint d-flex flex-wrap align-items-center gap-2 mb-3">
     <button type="button" class="btn btn-primary" onclick="window.print()">Print or save as PDF</button>
     <button type="button" class="btn btn-outline-primary" id="pt-share">Share</button>
