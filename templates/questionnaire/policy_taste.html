@@ -6,6 +6,7 @@
 {% endblock %}
 {% block content %}
 <div class="container py-5" style="max-width: 720px;">
+  {% include "partials/_return_link.html" %}
   <p class="text-uppercase small fw-semibold mb-1" style="letter-spacing:.15em;color:#F07800;">Free &middot; 8 questions &middot; about 3 minutes</p>
   <h1 class="mb-3">Get a starter AI policy for your company</h1>
   <p class="text-muted mb-4">Answer eight questions from the AI Audit Snapshot. You get a starter Standing AI Adoption Policy&trade; written from your answers, with every gap marked. If you take the full Snapshot later with the same email, these answers are already filled in.</p>
@@ -47,11 +48,18 @@
     </div>
 
     {% if turnstile_site_key %}
-    <div class="mb-3"><div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light"></div></div>
+    <div class="mb-2"><div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light"
+         data-refresh-expired="auto" data-callback="ptHumanOk"
+         data-expired-callback="ptHumanWait" data-error-callback="ptHumanWait"></div></div>
+    <p id="pt-human-note" class="small text-muted mb-3">Tick "Verify you are human" above. The button turns on once the green tick shows.</p>
+    <script>
+      function ptHumanOk(){ var b=document.getElementById('pt-submit'); b.disabled=false; document.getElementById('pt-human-note').style.display='none'; }
+      function ptHumanWait(){ var b=document.getElementById('pt-submit'); b.disabled=true; document.getElementById('pt-human-note').style.display=''; }
+    </script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     {% endif %}
 
-    <button type="submit" class="btn btn-primary btn-lg">Write my starter policy &rarr;</button>
+    <button id="pt-submit" type="submit" class="btn btn-primary btn-lg"{% if turnstile_site_key %} disabled{% endif %}>Write my starter policy &rarr;</button>
   </form>
 </div>
 {% endblock %}

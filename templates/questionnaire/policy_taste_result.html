@@ -16,7 +16,39 @@
 {% endblock %}
 {% block content %}
 <div class="container py-5" style="max-width: 760px;">
-  <p class="pt-noprint text-muted small mb-2">Saved for {{ email }}. Print this page or save it as a PDF to keep it.</p>
+  {% include "partials/_return_link.html" %}
+  <div class="pt-noprint d-flex flex-wrap align-items-center gap-2 mb-3">
+    <button type="button" class="btn btn-primary" onclick="window.print()">Print or save as PDF</button>
+    <button type="button" class="btn btn-outline-primary" id="pt-share">Share</button>
+    <span id="pt-share-note" class="small text-success" style="display:none;"></span>
+    <span class="text-muted small ms-auto">Saved for {{ email }}.</span>
+  </div>
+  {% comment %}The result is a POST response with no URL of its own, so Share sends the policy as text plus a link to the free page.{% endcomment %}
+  <textarea id="pt-share-text" hidden>{{ policy.title }}
+{% for s in policy.sections %}
+{{ s.n }}. {{ s.heading }} ({{ s.status }}): {{ s.clause }}{% endfor %}
+
+Get your own free starter AI policy: https://aiauditforcompanies.com/aipolicy/</textarea>
+  <script>
+    document.getElementById('pt-share').addEventListener('click', async function () {
+      var text = document.getElementById('pt-share-text').value;
+      var note = document.getElementById('pt-share-note');
+      var title = "{{ policy.title|escapejs }}";
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: title, text: text });
+          return;
+        }
+        await navigator.clipboard.writeText(text);
+        note.textContent = 'Policy copied. Paste it into an email or message.';
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        window.location.href = 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(text);
+        return;
+      }
+      note.style.display = '';
+    });
+  </script>
   <div class="pt-policy">
     <h1 class="h3 mb-1">{{ policy.title }}</h1>
     <p class="text-muted mb-3">{{ policy.in_place }} in place &middot; {{ policy.partial }} partial &middot; {{ policy.gaps }} gap{{ policy.gaps|pluralize }}. Each clause is written from your answer.</p>

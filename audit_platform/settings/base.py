@@ -222,6 +222,8 @@ TEMPLATES = [
                 # GA4 custom dimensions (pillar / section), derived from the
                 # request path — see analytics/context_processors.py.
                 'analytics.context_processors.ga4_dimensions',
+                # "Back to The World of AI" link; see core/return_link.py.
+                'core.return_link.return_link',
             ],
         },
     },

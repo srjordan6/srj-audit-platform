@@ -72,7 +72,19 @@ def policy_taste(request):
                            company=company, error=msg), status=400)
 
     if not bp.verify_turnstile(request):
-        return again("We could not verify you are human. Please try again.")
+        codes = getattr(request, "_turnstile_codes", [])
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO events (id, event_type, payload) "
+                    "VALUES (gen_random_uuid(), %s, %s::jsonb)",
+                    ["policy_taste_turnstile_fail", json.dumps({"codes": codes})],
+                )
+        except Exception:  # noqa: BLE001
+            logger.exception("policy taste turnstile-fail log failed")
+        if "missing-input-response" in codes:
+            return again("Please tick \"Verify you are human\" above the button, wait for the green tick, then send again.")
+        return again("The human check expired or failed. Please tick \"Verify you are human\" again, then send.")
     if len(answers) < len(pt.TASTE_QUESTIONS):
         return again("Please answer all eight questions. \"Don't know\" is a fine answer.")
     if "@" not in email or "." not in email.split("@")[-1]:
